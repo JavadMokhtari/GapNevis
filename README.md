@@ -1,4 +1,4 @@
-# Dictation
+# GapNevis
 
 [فارسی](README.fa.md)
 
@@ -19,10 +19,10 @@ Android 9 or later on a 64-bit ARM device. About 40 MB of free space per languag
 
 ## Install
 
-Download `dictation-<version>.apk` from the Releases page. To verify it:
+Download `gapnevis-<version>.apk` from the Releases page. To verify it:
 
-    sha256sum -c dictation-<version>.apk.sha256
-    apksigner verify --print-certs dictation-<version>.apk
+    sha256sum -c gapnevis-<version>.apk.sha256
+    apksigner verify --print-certs gapnevis-<version>.apk
 
 Certificate SHA-256: *(add yours after creating the release key)*
 

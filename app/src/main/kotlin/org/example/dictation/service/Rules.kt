@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package org.example.dictation.service
 
-import kotlin.math.cos
-import kotlin.math.roundToInt
-import kotlin.math.sin
 
 /** Which apps the button may appear over. The app itself is always allowed. */
 object AppFilter {
@@ -48,23 +45,6 @@ class Dismissal(private val grace: Long = 800) {
             goneSince = -1
         }
         return active
-    }
-}
-
-/** Places the small buttons on a quarter circle around the main one, toward the free side. */
-object Ring {
-    /** Returns the centres of [count] buttons of size [small] around [centre]. */
-    fun centres(centre: Point, radius: Int, count: Int, small: Int, area: Bounds): List<Point> {
-        val sideways = if (centre.x > (area.left + area.right) / 2) -1 else 1
-        val vertical = if (centre.y - radius - small / 2 >= area.top) -1 else 1
-        return List(count) { i ->
-            // From straight up (or down) round to straight sideways.
-            val angle = if (count == 1) Math.PI / 4 else Math.PI / 2 * i / (count - 1)
-            Point(
-                centre.x + sideways * (radius * sin(angle)).roundToInt(),
-                centre.y + vertical * (radius * cos(angle)).roundToInt(),
-            )
-        }
     }
 }
 

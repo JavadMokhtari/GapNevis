@@ -15,7 +15,7 @@ android {
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "org.example.dictation" // TODO: replace before the first release
+        applicationId = "io.github.javadmokhtari.gapnevis"
         minSdk = 28 // UniFFI's Kotlin bindings call Reference.reachabilityFence
         targetSdk = 37
         versionCode = 1

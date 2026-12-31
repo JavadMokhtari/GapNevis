@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
-    <string name="app_name">دیکته</string>
+    <string name="app_name">گپ‌نویس</string>
     <string name="nav_transcribe">تبدیل گفتار</string>
     <string name="nav_packs">بسته‌های زبان</string>
     <string name="nav_settings">تنظیمات</string>
@@ -89,13 +89,13 @@
     <string name="help_5">بررسی کنید سرویس دسترس‌پذیری روشن باشد و آن برنامه در بخش «برنامه‌ها» کنار گذاشته نشده باشد. بعضی بازی‌ها و پایانه‌ها کادر متن استاندارد ندارند.</string>
     <string name="privacy_extra">متن صفحه «تبدیل گفتار» تا وقتی پاکش نکنید روی همین دستگاه می‌ماند. صدایی که آنجا ضبط یا باز می‌کنید روی همین دستگاه پردازش می‌شود و ذخیره نمی‌شود.</string>
     <string name="disclosure_title">این برنامه چه چیزی می‌بیند</string>
-    <string name="disclosure_body">دکمه شناور با سرویس دسترس‌پذیری اندروید کار می‌کند. این مجوز گسترده است و هشدار اندروید هم همین را می‌گوید. برنامه فقط برای خواندن این موارد از آن استفاده می‌کند:\n\n• اینکه صفحه‌کلید روی صفحه هست یا نه، و کجاست\n• اینکه در کادر متن هستید یا نه، در کدام برنامه، و آیا کادر گذرواژه است\n• متن آن کادر و جای نشانگر، تا گفته‌هایتان درست در جای خود نوشته شود\n\nهیچ‌یک از این‌ها ذخیره یا به جایی فرستاده نمی‌شود. گفتار روی همین دستگاه به متن تبدیل می‌شود. اینترنت فقط برای دانلود بسته‌های زبانی که انتخاب می‌کنید به کار می‌رود. اگر نوشتن متن ممکن نباشد، متن در حافظه موقت می‌ماند.</string>
+    <string name="disclosure_body">دکمه شناور با سرویس دسترس‌پذیری اندروید کار می‌کند. این مجوز گسترده است و هشدار اندروید هم همین را می‌گوید. برنامه فقط برای خواندن این موارد از آن استفاده می‌کند:\n\n• اینکه صفحه‌کلید روی صفحه هست یا نه، و کجاست\n• اینکه در کادر متن هستید یا نه، در کدام برنامه، و آیا کادر گذرواژه است\n• متن آن کادر و جای نشانگر، تا گفته‌هایتان درست در جای خود نوشته شود، و وقتی بخواهید آن متن ترجمه شود\n\nهیچ‌یک از این‌ها ذخیره یا به جایی فرستاده نمی‌شود. گفتار روی همین دستگاه به متن تبدیل و ترجمه می‌شود. اینترنت فقط برای دانلود فایل‌های زبان و ترجمه‌ای که انتخاب می‌کنید به کار می‌رود. اگر نوشتن متن ممکن نباشد، متن در حافظه موقت می‌ماند.</string>
     <string name="disclosure_accept">متوجه شدم، ادامه</string>
     <string name="about_tagline">تایپ صوتی که از گوشی شما بیرون نمی‌رود.</string>
     <string name="about_version">نسخه %1$s · موتور گفتار %2$d</string>
     <string name="about_license">نرم‌افزار آزاد با پروانه GNU GPL نسخه ۳ یا بالاتر، بدون هیچ ضمانتی.</string>
     <string name="about_developer">توسعه‌دهنده: %1$s</string>
-    <string name="about_contributors">© ۲۰۲۶ مشارکت‌کنندگان پروژه دیکته</string>
+    <string name="about_contributors">© ۲۰۲۶ مشارکت‌کنندگان گپ‌نویس</string>
     <string name="about_source">کد منبع</string>
     <string name="about_issues">گزارش مشکل</string>
     <string name="about_credits">موتور و مدل‌های گفتار: TinyASR. مدل‌ها بیشتر با داده YODAS v3 از ESPnet آموزش دیده‌اند (صدای یوتیوب با پروانه CC BY 3.0). مدل ازبکی با همکاری kotib.ai آموزش دیده است. تشخیص گفتار: Silero VAD. قلم فارسی: وزیرمتن. نمادها: Material Symbols.</string>
@@ -109,7 +109,6 @@
     <string name="bubble_hide">پنهان تا دفعه بعد</string>
     <string name="bubble_cancel">لغو ضبط</string>
     <string name="bubble_copy">کپی به‌جای نوشتن</string>
-    <string name="bubble_language">تغییر زبان</string>
     <string name="need_microphone">اول اجازه دسترسی به میکروفون بدهید.</string>
     <string name="need_language">اول یک بسته زبان دانلود و زبان را انتخاب کنید.</string>
     <string name="mic_busy">برنامه دیگری از میکروفون استفاده می‌کند.</string>
@@ -137,4 +136,31 @@
     <string name="done_body">روی کادر زیر بزنید. دکمه میکروفون ظاهر می‌شود: لمسش کنید، صحبت کنید و دوباره لمسش کنید.</string>
     <string name="done_field">اینجا امتحان کنید</string>
     <string name="done_finish">پایان</string>
+    <string name="panel_translate_on">ترجمه: روشن</string>
+    <string name="panel_translate_off">ترجمه: خاموش</string>
+    <string name="panel_translate_field">ترجمه متن کادر</string>
+    <string name="panel_swap">جابه‌جا کردن زبان‌ها</string>
+    <string name="panel_from">از</string>
+    <string name="panel_to">به</string>
+    <string name="panel_listening">گوش می‌دهم…</string>
+    <string name="panel_hint">روی میکروفون بزنید و صحبت کنید</string>
+    <string name="panel_get_translation">دانلود زبان‌های دیگر…</string>
+    <string name="panel_no_speech_pack">بسته گفتار آن زبان نصب نیست.</string>
+    <string name="translating">در حال ترجمه…</string>
+    <string name="translation_failed">ترجمه انجام نشد. متن اصلی به کار رفت.</string>
+    <string name="translation_unsupported">این زبان را نمی‌توان ترجمه کرد.</string>
+    <string name="need_translation_files">اول فایل‌های ترجمه این دو زبان را دانلود کنید.</string>
+    <string name="undo_unavailable">متن تغییر کرده است، پس دست نخورد.</string>
+    <string name="original_copied">متن تغییر کرده است. متن اصلی در حافظه موقت است.</string>
+    <string name="result_undo">برگرداندن</string>
+    <string name="result_original">متن اصلی</string>
+    <string name="result_close">بستن</string>
+    <string name="field_unreadable">متن این کادر را نمی‌توان خواند.</string>
+    <string name="field_empty">متنی برای ترجمه نیست.</string>
+    <string name="field_too_long">متن خیلی بلند است. بخش کوتاه‌تری را انتخاب کنید.</string>
+    <string name="field_same_language">دو زبان متفاوت انتخاب کنید.</string>
+    <string name="nav_translation">ترجمه</string>
+    <string name="translation_intro">ترجمه روی همین دستگاه انجام می‌شود. جهت ترجمه را انتخاب کنید و فایل‌های لازم را از GitHub دانلود کنید. بخشی از فایل‌ها بین زبان‌ها مشترک است، برای همین دانلودهای بعدی کوچک‌ترند.</string>
+    <string name="translation_ready">آماده استفاده است.</string>
+    <string name="translation_installed">زبان‌های دانلودشده</string>
 </resources>

@@ -1,0 +1,28 @@
+# Run once from the Actions tab: copies the translation files to a release in this repository,
+# so that the app does not depend on the engine's repository keeping them.
+name: translation packs
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download, check and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          catalog=app/src/main/kotlin/org/example/dictation/models/TranslationCatalog.kt
+          revision=$(grep -oP 'REVISION = "\K[0-9a-f]{40}' "$catalog")
+          tag=translation-packs-${revision:0:7}
+          mkdir packs
+          grep -oP 'part\("\K\w+", "[0-9a-f]{64}' "$catalog" | sed 's/", "/ /' | while read -r name hash; do
+            curl -fsSL --retry 3 -o "packs/$name.ttpack.gz" \
+              "https://raw.githubusercontent.com/dkaraush/tinytranslate/$revision/models/$name.ttpack.gz"
+            echo "$hash  packs/$name.ttpack.gz" | sha256sum -c --quiet -
+          done
+          gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" --latest=false \
+            --title "Translation files" \
+            --notes "Unmodified models from https://github.com/dkaraush/tinytranslate at $revision (Apache-2.0)."
+          gh release upload "$tag" packs/*.ttpack.gz --clobber

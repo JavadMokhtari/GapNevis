@@ -1,18 +1,18 @@
-# Draft for fdroiddata (metadata/<application id>.yml). Replace OWNER, REPO and the signing key.
+# Draft for fdroiddata (metadata/<application id>.yml). Replace the signing key.
 Categories:
   - System
 License: GPL-3.0-or-later
-SourceCode: https://github.com/OWNER/REPO
-IssueTracker: https://github.com/OWNER/REPO/issues
+SourceCode: https://github.com/JavadMokhtari/GapNevis
+IssueTracker: https://github.com/JavadMokhtari/GapNevis/issues
 
 AntiFeatures:
   NonFreeNet:
-    en-US: Language models are downloaded from Hugging Face.
-    fa: مدل‌های زبان از Hugging Face دانلود می‌شوند.
+    en-US: Language models are downloaded from Hugging Face and GitHub.
+    fa: مدل‌های زبان از Hugging Face و GitHub دانلود می‌شوند.
 
 RepoType: git
-Repo: https://github.com/OWNER/REPO.git
-Binaries: https://github.com/OWNER/REPO/releases/download/v%v/dictation-%v.apk
+Repo: https://github.com/JavadMokhtari/GapNevis.git
+Binaries: https://github.com/JavadMokhtari/GapNevis/releases/download/v%v/gapnevis-%v.apk
 
 Builds:
   - versionName: 0.1.0

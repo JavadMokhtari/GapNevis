@@ -121,7 +121,7 @@ class TranslationTestActivity : Activity() {
                 for (part in TranslationCatalog.partsFor(source, target)) {
                     if (installer.isInstalled(part)) continue
                     var shown = 0L
-                    installer.install(part, TranslationCatalog.SOURCE, { stopDownload }) { done ->
+                    installer.install(part, TranslationCatalog.SOURCES.last(), { stopDownload }) { done ->
                         if (done - shown > 500_000) {
                             shown = done
                             runOnUiThread { packs.text = "${part.id}: ${megabytes(done)} of ${megabytes(part.bytes)}" }

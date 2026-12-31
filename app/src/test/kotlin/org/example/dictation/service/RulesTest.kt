@@ -31,13 +31,6 @@ class RulesTest {
     }
 
     @Test
-    fun smallButtonsFanOutTowardTheFreeSide() {
-        val area = Bounds(0, 0, 1000, 2000)
-        assertEquals(listOf(Point(900, 1400), Point(800, 1500)), Ring.centres(Point(900, 1500), 100, 2, 40, area))
-        assertEquals(listOf(Point(100, 150), Point(200, 50)), Ring.centres(Point(100, 50), 100, 2, 40, area))
-    }
-
-    @Test
     fun stepsThroughInstalledLanguages() {
         val list = QuickLanguages.list("en", listOf("en"), listOf("en", "fa"), setOf("en", "fa"))
         assertEquals(listOf("en", "fa"), list)

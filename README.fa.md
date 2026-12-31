@@ -1,6 +1,6 @@
 <div dir="rtl">
 
-# دیکته
+# گپ‌نویس
 
 [English](README.md)
 
@@ -21,12 +21,12 @@
 
 ## نصب
 
-فایل `dictation-<version>.apk` را از صفحه Releases دریافت کنید. برای اطمینان از درستی فایل:
+فایل `gapnevis-<version>.apk` را از صفحه Releases دریافت کنید. برای اطمینان از درستی فایل:
 
 <div dir="ltr">
 
-    sha256sum -c dictation-<version>.apk.sha256
-    apksigner verify --print-certs dictation-<version>.apk
+    sha256sum -c gapnevis-<version>.apk.sha256
+    apksigner verify --print-certs gapnevis-<version>.apk
 
 </div>
 

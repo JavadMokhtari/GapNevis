@@ -23,7 +23,7 @@ None of this is stored or logged. No button is offered in password fields.
 
 ## Network
 
-The only network use is downloading the language packs you choose, from Hugging Face or a mirror you set. That server sees your IP address, as with any download.
+The only network use is downloading the files you choose: speech packs from Hugging Face and translation files from GitHub, or either from a mirror you set. That server sees your IP address, as with any download.
 
 ## Permissions
 

@@ -5,15 +5,22 @@ package org.example.dictation.models
 object TranslationCatalog {
     const val REVISION = "7a5531ca12c0712394664dd7dc9f94d888c9a6c5"
 
-    /** Where the files are fetched from. The hashes below hold wherever this points. */
-    const val SOURCE = "https://raw.githubusercontent.com/dkaraush/tinytranslate/$REVISION/models/"
+    /**
+     * Where the files are fetched from, in order: this project's own release (see
+     * .github/workflows/translation-packs.yml), then the engine's repository. The hashes below
+     * hold wherever a file comes from.
+     */
+    val SOURCES = listOf(
+        "https://github.com/JavadMokhtari/GapNevis/releases/download/translation-packs-${REVISION.take(7)}/",
+        "https://raw.githubusercontent.com/dkaraush/tinytranslate/$REVISION/models/",
+    )
 
     val languages: List<String> = listOf("af", "am", "ar", "as", "az", "ba", "be", "bg", "bn", "bs", "ca", "cs", "cy", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "gl", "gu", "he", "hi", "hr", "hu", "hy", "id", "is", "it", "ja", "jv", "ka", "kk", "km", "kn", "ko", "ku", "ky", "lo", "lt", "lv", "mk", "ml", "mn", "mr", "ms", "mt", "my", "ne", "nl", "no", "or", "pa", "pl", "ps", "pt", "ro", "ru", "si", "sk", "sl", "so", "sq", "sr", "sv", "ta", "te", "tg", "th", "tk", "tl", "tr", "tt", "uk", "ur", "uz", "vi", "yue", "zh")
 
     private fun part(id: String, sha256: String, bytes: Long, installedBytes: Long) =
         Pack(id, sha256, bytes, installedBytes, emptyList(), "ttpack")
 
-    private val parts: Map<String, Pack> = listOf(
+    private val byId: Map<String, Pack> = listOf(
         part("af", "1c50c538eddd7b4c65b4554a7021914dff49c637142275e00a3911eca68a3d5b", 3378230, 4024416),
         part("af_in", "40ee684b69312e636ed3ce9d5bdcdd01dfe4371833c9017ac1e3773be3280986", 7003444, 8017375),
         part("af_out", "6a2e733fb192cb4989a45cb5edd88532b7a2e920e49bf6969f3b47d9b6aeb5f0", 7457792, 8545108),
@@ -263,9 +270,12 @@ object TranslationCatalog {
         part("zh_out", "0497c622784db5e61e1d86cf091b9b0b773e5f3c3441b76365717ce78dc34faa", 7429201, 8545108),
     ).associateBy { it.id }
 
+    /** Every file there is. */
+    val parts: Collection<Pack> get() = byId.values
+
     /** The files needed to translate one way, in the order the engine takes them. */
     fun partsFor(source: String, target: String): List<Pack> {
         require(source != target && source in languages && target in languages)
-        return listOf("core", source, "${source}_in", target, "${target}_out").map(parts::getValue)
+        return listOf("core", source, "${source}_in", target, "${target}_out").map(byId::getValue)
     }
 }

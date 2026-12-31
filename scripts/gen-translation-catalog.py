@@ -33,21 +33,31 @@ package org.example.dictation.models
 object TranslationCatalog {{
     const val REVISION = "{commit}"
 
-    /** Where the files are fetched from. The hashes below hold wherever this points. */
-    const val SOURCE = "https://raw.githubusercontent.com/dkaraush/tinytranslate/$REVISION/models/"
+    /**
+     * Where the files are fetched from, in order: this project's own release (see
+     * .github/workflows/translation-packs.yml), then the engine's repository. The hashes below
+     * hold wherever a file comes from.
+     */
+    val SOURCES = listOf(
+        "https://github.com/JavadMokhtari/GapNevis/releases/download/translation-packs-${{REVISION.take(7)}}/",
+        "https://raw.githubusercontent.com/dkaraush/tinytranslate/$REVISION/models/",
+    )
 
     val languages: List<String> = listOf({codes})
 
     private fun part(id: String, sha256: String, bytes: Long, installedBytes: Long) =
         Pack(id, sha256, bytes, installedBytes, emptyList(), "ttpack")
 
-    private val parts: Map<String, Pack> = listOf(
+    private val byId: Map<String, Pack> = listOf(
 {parts}    ).associateBy {{ it.id }}
+
+    /** Every file there is. */
+    val parts: Collection<Pack> get() = byId.values
 
     /** The files needed to translate one way, in the order the engine takes them. */
     fun partsFor(source: String, target: String): List<Pack> {{
         require(source != target && source in languages && target in languages)
-        return listOf("core", source, "${{source}}_in", target, "${{target}}_out").map(parts::getValue)
+        return listOf("core", source, "${{source}}_in", target, "${{target}}_out").map(byId::getValue)
     }}
 }}
 """, encoding="utf-8")

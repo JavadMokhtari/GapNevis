@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
-    <string name="app_name">Dictation</string>
+    <string name="app_name">GapNevis</string>
     <string name="nav_transcribe">Transcribe</string>
     <string name="nav_packs">Language packs</string>
     <string name="nav_settings">Settings</string>
@@ -89,13 +89,13 @@
     <string name="help_5">Check that the accessibility service is on and that the app is not excluded under Apps. Some games and terminals have no standard text field.</string>
     <string name="privacy_extra">The Transcribe screen keeps its text on this device until you clear it. Audio you record or open there is processed on this device and is not saved.</string>
     <string name="disclosure_title">What this app can see</string>
-    <string name="disclosure_body">The floating button works through Android’s accessibility service. Android’s permission is broad, and its warning will say so. This app uses it only to read:\n\n• whether a keyboard is on screen, and where\n• whether you are in a text field, in which app, and whether it is a password field\n• that field’s text and cursor position, to put your words in the right place\n\nNone of this is stored or sent anywhere. Speech is turned into text on this device. The only internet use is downloading the language packs you choose. If text cannot be inserted, it is left on your clipboard.</string>
+    <string name="disclosure_body">The floating button works through Android’s accessibility service. Android’s permission is broad, and its warning will say so. This app uses it only to read:\n\n• whether a keyboard is on screen, and where\n• whether you are in a text field, in which app, and whether it is a password field\n• that field’s text and cursor position, to put your words in the right place, and to translate it when you ask\n\nNone of this is stored or sent anywhere. Speech is turned into text and translated on this device. The only internet use is downloading the language and translation files you choose. If text cannot be inserted, it is left on your clipboard.</string>
     <string name="disclosure_accept">I understand, continue</string>
     <string name="about_tagline">Voice typing that stays on your phone.</string>
     <string name="about_version">Version %1$s · speech engine %2$d</string>
     <string name="about_license">Free software under the GNU GPL, version 3 or later. It comes with no warranty.</string>
     <string name="about_developer">Developed by %1$s</string>
-    <string name="about_contributors">© 2026 the Dictation contributors</string>
+    <string name="about_contributors">© 2026 the GapNevis contributors</string>
     <string name="about_source">Source code</string>
     <string name="about_issues">Report a problem</string>
     <string name="about_credits">Speech engine and models: TinyASR. The models were trained primarily on YODAS v3 by ESPnet, Creative Commons-licensed YouTube audio (CC BY 3.0). The Uzbek model was trained with kotib.ai. Voice detection: Silero VAD. Persian font: Vazirmatn. Icons: Material Symbols.</string>
@@ -109,7 +109,6 @@
     <string name="bubble_hide">Hide until next time</string>
     <string name="bubble_cancel">Discard recording</string>
     <string name="bubble_copy">Copy instead of typing</string>
-    <string name="bubble_language">Switch language</string>
     <string name="need_microphone">Allow the microphone first.</string>
     <string name="need_language">Download a language pack and choose a language first.</string>
     <string name="mic_busy">Another app is using the microphone.</string>
@@ -137,4 +136,31 @@
     <string name="done_body">Tap the field below. A microphone button appears: tap it, speak, then tap it again.</string>
     <string name="done_field">Try it here</string>
     <string name="done_finish">Finish</string>
+    <string name="panel_translate_on">Translate: on</string>
+    <string name="panel_translate_off">Translate: off</string>
+    <string name="panel_translate_field">Translate field text</string>
+    <string name="panel_swap">Swap languages</string>
+    <string name="panel_from">From</string>
+    <string name="panel_to">To</string>
+    <string name="panel_listening">Listening…</string>
+    <string name="panel_hint">Tap the microphone and speak</string>
+    <string name="panel_get_translation">Download more…</string>
+    <string name="panel_no_speech_pack">No speech pack for that language is installed.</string>
+    <string name="translating">Translating…</string>
+    <string name="translation_failed">Translation failed. The original was used.</string>
+    <string name="translation_unsupported">This language cannot be translated.</string>
+    <string name="need_translation_files">Download the translation files for these languages first.</string>
+    <string name="undo_unavailable">The text has changed, so it was left as it is.</string>
+    <string name="original_copied">The text has changed. The original is on the clipboard.</string>
+    <string name="result_undo">Undo</string>
+    <string name="result_original">Use original</string>
+    <string name="result_close">Close</string>
+    <string name="field_unreadable">This field cannot be read.</string>
+    <string name="field_empty">There is nothing to translate.</string>
+    <string name="field_too_long">That is too much text. Select a shorter part.</string>
+    <string name="field_same_language">Choose two different languages.</string>
+    <string name="nav_translation">Translation</string>
+    <string name="translation_intro">Translation works on this device. Choose a direction and download what it needs from GitHub. Files are shared between languages, so later downloads are smaller.</string>
+    <string name="translation_ready">Ready to use.</string>
+    <string name="translation_installed">Downloaded languages</string>
 </resources>

@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      # The executable bit is lost when files are added from Windows or by upload.
+      - run: chmod +x gradlew scripts/*.sh scripts/*.py
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -63,5 +65,5 @@ jobs:
         run: |
           gh run download "$GITHUB_RUN_ID" -n release-apk -D dist
           version="${GITHUB_REF_NAME#v}"
-          test -f "dist/dictation-$version.apk" || { echo "::error::No APK signed with your key for $version. Check the secrets and versionName."; exit 1; }
-          gh release create "$GITHUB_REF_NAME" "dist/dictation-$version.apk" "dist/dictation-$version.apk.sha256" --verify-tag --generate-notes
+          test -f "dist/gapnevis-$version.apk" || { echo "::error::No APK signed with your key for $version. Check the secrets and versionName."; exit 1; }
+          gh release create "$GITHUB_REF_NAME" "dist/gapnevis-$version.apk" "dist/gapnevis-$version.apk.sha256" --verify-tag --generate-notes

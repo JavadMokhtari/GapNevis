@@ -50,7 +50,7 @@ To sign locally, use `apksigner` from build-tools **34.0.0** (F-Droid cannot ver
 | To change | Edit |
 |---|---|
 | App name | `app_name` in `res/values/strings.xml` and `res/values-fa/strings.xml`; `fastlane/**/title.txt` |
-| Application ID (**before the first release; permanent**) | `applicationId` in `app/build.gradle.kts`; rename `docs/fdroid/org.example.dictation.yml`. Leave `namespace` as it is. |
+| Application ID (**permanent after the first release**) | `io.github.javadmokhtari.gapnevis`, set in `app/build.gradle.kts`. Leave `namespace` as it is. |
 | Developer name, repository URL | `res/values/config.xml`. The name appears in About; the URL adds "Source code" and "Report a problem". |
 | Default UI language | `uiLanguage` in `Settings.kt` |
 | Default button size, color, visibility | `Settings.kt` |

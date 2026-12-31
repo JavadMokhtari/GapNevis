@@ -36,7 +36,7 @@ class SpeechEngine(private val vad: () -> File) {
 
     @Volatile private var preview: Preview? = null
 
-    class Transcript(val text: String, val loadMillis: Long, val decodeMillis: Long)
+    class Transcript(val text: String, val parts: List<Spoken>, val loadMillis: Long, val decodeMillis: Long)
 
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -120,15 +120,16 @@ class SpeechEngine(private val vad: () -> File) {
         main.removeCallbacks(unload)
         worker.execute {
             val result = runCatching {
-                var text = ""
+                val parts = mutableListOf<Spoken>()
                 var decodeMillis = 0L
                 for (stretch in stretches) {
                     val ready = load(stretch.model)
                     val start = SystemClock.elapsedRealtime()
-                    text = TextSplice.join(text, ready.transcribe(stretch.pcm, stretch.language).trim())
+                    parts += Spoken(stretch.language, ready.transcribe(stretch.pcm, stretch.language).trim())
                     decodeMillis += SystemClock.elapsedRealtime() - start
                 }
-                Transcript(text, loadMillis, decodeMillis)
+                val text = parts.fold("") { all, part -> TextSplice.join(all, part.text) }
+                Transcript(text, parts, loadMillis, decodeMillis)
             }
             main.post {
                 idle()

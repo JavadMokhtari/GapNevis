@@ -38,6 +38,7 @@ import org.example.dictation.models.PackState
 enum class Screen(val title: Int, val icon: Int) {
     TRANSCRIBE(R.string.nav_transcribe, R.drawable.ic_edit),
     LANGUAGES(R.string.nav_packs, R.drawable.ic_download),
+    TRANSLATION(R.string.nav_translation, R.drawable.ic_swap),
     SETTINGS(R.string.nav_settings, R.drawable.ic_settings),
     APPS(R.string.nav_apps, R.drawable.ic_apps),
     HELP(R.string.nav_help, R.drawable.ic_help),
@@ -152,6 +153,7 @@ fun Root(settings: Settings, resumes: Int, incoming: Uri?, onIncomingUsed: () ->
                 onLanguages = { open(Screen.LANGUAGES) },
             )
             Screen.LANGUAGES -> ModelScreen(settings, selection, ::select, onBack = back)
+            Screen.TRANSLATION -> TranslationScreen(settings, back)
             Screen.SETTINGS -> SettingsScreen(
                 settings,
                 // Skipping or losing a permission is put right here.

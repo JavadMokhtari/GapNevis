@@ -38,8 +38,8 @@ class Settings(context: Context) {
 
     /** Diameter of the floating button in dp. */
     var bubbleSize: Int
-        get() = prefs.getInt("bubble_size", 56)
-        set(value) = prefs.edit().putInt("bubble_size", value.coerceIn(40, 80)).apply()
+        get() = prefs.getInt("bubble_size", 56).coerceIn(48, 80) // 40 and 44 were offered before
+        set(value) = prefs.edit().putInt("bubble_size", value.coerceIn(48, 80)).apply()
 
     /** ARGB, or 0 for the system accent. */
     var bubbleColor: Int
@@ -67,6 +67,16 @@ class Settings(context: Context) {
     var serviceSkipped: Boolean
         get() = prefs.getBoolean("skip_service", false)
         set(value) = prefs.edit().putBoolean("skip_service", value).apply()
+
+    /** Whether what is dictated gets translated before it is inserted. */
+    var translate: Boolean
+        get() = prefs.getBoolean("translate", false)
+        set(value) = prefs.edit().putBoolean("translate", value).apply()
+
+    /** The translation language code to translate into. */
+    var targetLanguage: String
+        get() = prefs.getString("target", "en")!!
+        set(value) = prefs.edit().putString("target", value).apply()
 
     var selection: Selection?
         get() {

@@ -4,9 +4,9 @@ package org.example.dictation.service
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.graphics.PixelFormat
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
-import android.text.TextUtils
+import android.os.Handler
+import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.MotionEvent
@@ -14,15 +14,14 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowInsets
 import android.view.WindowManager
-import android.widget.TextView
-import org.example.dictation.R
+import android.view.accessibility.AccessibilityManager
 import org.example.dictation.Settings
 import kotlin.math.abs
 import kotlin.math.hypot
 
 /**
- * Owns the overlay windows: the main button, the small buttons around it, the text preview and
- * the bin. Each is its own window, so nothing transparent ever blocks the app underneath.
+ * Owns the overlay windows: the floating button and its glow, the panel, the result bar and the
+ * bin. The glow and the bin take no touches, so nothing transparent blocks the app underneath.
  */
 class BubbleController(
     private val service: AccessibilityService,
@@ -31,48 +30,33 @@ class BubbleController(
 ) {
     interface Listener {
         fun onTap(view: View)
-        fun onCancel()
-        fun onCopy()
-        fun onLanguage()
+        fun onLongPress(view: View)
         fun onDismiss()
     }
 
     private val windows = service.getSystemService(WindowManager::class.java)
     private val prefs = service.getSharedPreferences("bubble", Context.MODE_PRIVATE)
     private val settings = Settings(service)
+    private val main = Handler(Looper.getMainLooper())
     private var view: BubbleView? = null
+    private var halo: HaloView? = null
+    private var panel: View? = null
+    private var result: View? = null
+    private val expire = Runnable { hideResult() }
 
     /** The keyboard, or null when a field has focus without one. */
     private var keyboard: Bounds? = null
     private var dragging = false
-    private var pill: TextView? = null
-    private var bin: ChipView? = null
-    private val chips = mutableListOf<ChipView>()
+    private var bin: BinView? = null
     private val params = window(0, 0)
-    private val pillParams = window(0, 0).apply { flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE }
+    private val haloParams = window(0, 0).apply { flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE }
 
-    var phase = Phase.IDLE
-        set(value) {
-            field = value
-            view?.phase = value
-            if (value == Phase.IDLE) preview(null)
-            layoutChips()
-        }
-
-    /** Two letters for the language button; empty hides it. */
-    var language = ""
-        set(value) {
-            if (field == value) return
-            field = value
-            layoutChips()
-        }
-
-    private fun window(width: Int, height: Int) = WindowManager.LayoutParams(
+    private fun window(width: Int, height: Int, unlimited: Boolean = true) = WindowManager.LayoutParams(
         width, height,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            if (unlimited) WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS else 0,
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.TOP or Gravity.LEFT
@@ -82,27 +66,34 @@ class BubbleController(
         }
     }
 
-    fun level(value: Float) {
-        view?.level(value)
-    }
-
+    /** Shows the floating button, unless the panel is open in its place. */
     fun show(keyboardBounds: Bounds?) {
         keyboard = keyboardBounds
-        if (dragging) return
+        if (dragging || panel != null) return
         val size = dp(settings.bubbleSize)
         params.width = size
         params.height = size
-        move(placement().position(floor(), anchor()))
+        haloParams.width = size * 8 / 5
+        haloParams.height = size * 8 / 5
+        place(placement().position(floor(), anchor()))
+        val color = bubbleColor(service, settings.bubbleColor)
         val bubble = view ?: BubbleView(service, label).also {
-            it.phase = phase
+            // The glow first, so that it lies under the button.
+            val glow = HaloView(service)
+            windows.addView(glow, haloParams)
+            halo = glow
             it.setOnClickListener(listener::onTap)
+            it.setOnLongClickListener { pressed ->
+                listener.onLongPress(pressed)
+                true
+            }
             it.setOnTouchListener(Drag())
             it.onMove = ::nudge
             windows.addView(it, params)
             view = it
         }
-        bubble.color = bubbleColor(service, settings.bubbleColor)
-        layoutChips()
+        bubble.color = color
+        halo?.color = color
     }
 
     /** Applies a changed size or colour to a button that is on screen. */
@@ -110,89 +101,86 @@ class BubbleController(
         if (view != null) show(keyboard)
     }
 
-    fun hide() {
-        preview(null)
-        removeChips()
+    fun hideButton() {
         removeBin()
         dragging = false
         view?.let { windows.removeView(it) }
         view = null
+        halo?.let { windows.removeView(it) }
+        halo = null
     }
 
-    private fun removeChips() {
-        chips.forEach { windows.removeView(it) }
-        chips.clear()
+    fun hide() {
+        hideResult()
+        closePanel()
+        hideButton()
     }
 
-    private fun layoutChips() {
-        removeChips()
-        if (view == null || dragging || phase == Phase.IDLE) return
-        val wanted = mutableListOf<Triple<Int, Int, () -> Unit>>(
-            Triple(R.drawable.ic_close, R.string.bubble_cancel, listener::onCancel),
-            Triple(R.drawable.ic_copy, R.string.bubble_copy, listener::onCopy),
-        )
-        if (phase == Phase.RECORDING && language.isNotEmpty()) {
-            wanted += Triple(0, R.string.bubble_language, listener::onLanguage)
-        }
-        val small = dp(CHIP_DP)
-        val centre = Point(params.x + params.width / 2, params.y + params.height / 2)
-        val radius = maxOf(params.width / 2 + dp(38), dp(68))
-        val places = Ring.centres(centre, radius, wanted.size, small, area())
-        wanted.zip(places).forEach { (item, at) ->
-            val (icon, name, action) = item
-            val chip = ChipView(service, if (icon == 0) null else service.getDrawable(icon)!!.mutate())
-            chip.text = language
-            chip.contentDescription = label(name)
-            chip.setOnClickListener { action() }
-            windows.addView(chip, window(small, small).apply { x = at.x - small / 2; y = at.y - small / 2 })
-            chips += chip
-        }
+    /** Puts [content] over the keyboard, or at the bottom of the screen, in place of the button. */
+    fun openPanel(content: View) {
+        hideButton()
+        hideResult()
+        closePanel()
+        fitPanel(content)
+        windows.addView(content, panelParams())
+        panel = content
     }
 
-    /** Shows the newest words in a pill beside the button; null removes it. */
-    fun preview(text: String?) {
-        if (text.isNullOrEmpty() || view == null || dragging) {
-            pill?.let { windows.removeView(it) }
-            pill = null
-            return
-        }
-        val words = pill ?: newPill()
-        words.text = text
-        if (pill == null) {
-            placePill()
-            windows.addView(words, pillParams)
-            pill = words
-        }
+    fun closePanel() {
+        panel?.let { windows.removeView(it) }
+        panel = null
     }
 
-    private fun newPill() = TextView(service).apply {
-        val night = isNight(service)
-        background = GradientDrawable().apply {
-            setColor(if (night) 0xF02B2B30.toInt() else 0xF0F2F2F7.toInt())
-            cornerRadius = dp(PILL_DP) / 2f
-        }
-        setTextColor(if (night) 0xFFFFFFFF.toInt() else 0xFF1B1B1F.toInt())
-        typeface = resources.getFont(R.font.vazirmatn_regular) // Persian and Latin
-        textSize = 15f
-        gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(14), 0, dp(14), 0)
-        setSingleLine()
-        ellipsize = TextUtils.TruncateAt.START
-        maxWidth = screenWidth() - 2 * dp(MARGIN_DP)
-        // Updating words would make TalkBack talk over the person dictating.
-        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    /** After a rotation, or when the keyboard changes size. */
+    fun refitPanel() {
+        val content = panel ?: return
+        fitPanel(content)
+        windows.updateViewLayout(content, panelParams())
     }
 
-    /** Above the ring of small buttons, or below the button when there is no room. */
-    private fun placePill() {
-        val onRight = params.x + params.width / 2 >= screenWidth() / 2
-        pillParams.width = WindowManager.LayoutParams.WRAP_CONTENT
-        pillParams.height = dp(PILL_DP)
-        pillParams.gravity = Gravity.TOP or if (onRight) Gravity.RIGHT else Gravity.LEFT
-        pillParams.x = dp(MARGIN_DP)
-        val ringTop = params.y + params.height / 2 - maxOf(params.width / 2 + dp(38), dp(68)) - dp(CHIP_DP) / 2
-        val above = ringTop - dp(PILL_DP) - dp(MARGIN_DP)
-        pillParams.y = if (above >= area().top) above else params.y + params.height + dp(MARGIN_DP)
+    private fun panelParams() =
+        window(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT, unlimited = false)
+            .apply { gravity = Gravity.BOTTOM }
+
+    /** At least as tall as the keyboard, so that no keys peek out, and clear of the system bars. */
+    private fun fitPanel(content: View) {
+        var left = 0
+        var right = 0
+        var bottom = 0
+        if (Build.VERSION.SDK_INT >= 30) {
+            val insets = windows.maximumWindowMetrics.windowInsets.getInsetsIgnoringVisibility(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout(),
+            )
+            left = insets.left
+            right = insets.right
+            bottom = insets.bottom
+        }
+        content.setPadding(dp(12) + left, dp(10), dp(12) + right, dp(10) + bottom)
+        content.minimumHeight = keyboard?.let { maxOf(0, screenBottom() - it.top) } ?: 0
+    }
+
+    /** Shows [content] where the keyboard's suggestions are, so that the field stays visible. */
+    fun showResult(content: View) {
+        hideResult()
+        val place = window(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, unlimited = false)
+        place.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        place.y = keyboard?.top ?: (area().bottom - dp(72))
+        windows.addView(content, place)
+        result = content
+        var millis = RESULT_MS
+        if (Build.VERSION.SDK_INT >= 29) {
+            // Longer for people who have asked Android for more time to act.
+            millis = service.getSystemService(AccessibilityManager::class.java).getRecommendedTimeoutMillis(
+                millis, AccessibilityManager.FLAG_CONTENT_CONTROLS,
+            )
+        }
+        main.postDelayed(expire, millis.toLong())
+    }
+
+    fun hideResult() {
+        main.removeCallbacks(expire)
+        result?.let { windows.removeView(it) }
+        result = null
     }
 
     private fun metrics() = DisplayMetrics().also {
@@ -240,23 +228,28 @@ class BubbleController(
             .apply()
     }
 
-    private fun move(point: Point) {
+    private fun place(point: Point) {
         params.x = point.x
         params.y = point.y
+        haloParams.x = point.x - (haloParams.width - params.width) / 2
+        haloParams.y = point.y - (haloParams.height - params.height) / 2
+        halo?.let { windows.updateViewLayout(it, haloParams) }
         view?.let { windows.updateViewLayout(it, params) }
-        pill?.let {
-            placePill()
-            windows.updateViewLayout(it, pillParams)
-        }
     }
 
     private fun binCentre() = area().let { Point((it.left + it.right) / 2, it.top + dp(56)) }
 
     private fun showBin() {
-        val size = dp(64)
         val centre = binCentre()
-        val target = ChipView(service, service.getDrawable(R.drawable.ic_delete)!!.mutate())
-        windows.addView(target, window(size, size).apply { x = centre.x - size / 2; y = centre.y - size / 2 })
+        val width = dp(150)
+        val height = dp(72)
+        val target = BinView(service)
+        val place = window(width, height).apply {
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            x = centre.x - width / 2
+            y = centre.y - height / 2
+        }
+        windows.addView(target, place)
         bin = target
     }
 
@@ -272,8 +265,7 @@ class BubbleController(
         if (dismissed) return listener.onDismiss()
         val anchor = placement().anchorFor(floor(), Point(params.x, params.y))
         save(anchor)
-        move(placement().position(floor(), anchor))
-        layoutChips()
+        place(placement().position(floor(), anchor))
     }
 
     /** The screen reader's substitute for dragging. */
@@ -287,17 +279,22 @@ class BubbleController(
         }
         val point = placement().position(floor(), wanted)
         save(placement().anchorFor(floor(), point))
-        move(point)
-        layoutChips()
+        place(point)
     }
 
-    /** Moves the button once the finger passes the touch slop; a shorter touch is a click. */
+    /** A drag moves the button, a press held still opens the panel, a short touch is a click. */
     private inner class Drag : View.OnTouchListener {
         private val slop = ViewConfiguration.get(service).scaledTouchSlop
         private var downX = 0f
         private var downY = 0f
         private var startX = 0
         private var startY = 0
+        private var held = false
+        private var pressed: View? = null
+        private val hold = Runnable {
+            held = true
+            pressed?.performLongClick()
+        }
 
         override fun onTouch(v: View, event: MotionEvent): Boolean {
             val dx = event.rawX - downX
@@ -308,26 +305,34 @@ class BubbleController(
                     downY = event.rawY
                     startX = params.x
                     startY = params.y
+                    held = false
+                    pressed = v
+                    main.postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    if (!dragging && (abs(dx) > slop || abs(dy) > slop)) {
+                    if (!held && !dragging && (abs(dx) > slop || abs(dy) > slop)) {
+                        main.removeCallbacks(hold)
                         dragging = true
-                        removeChips()
-                        preview(null)
                         showBin()
                     }
                     if (dragging) {
-                        move(placement().clamp(floor(), startX + dx.toInt(), startY + dy.toInt()))
+                        place(placement().clamp(floor(), startX + dx.toInt(), startY + dy.toInt()))
                         val c = binCentre()
                         val away = hypot((params.x + params.width / 2 - c.x).toFloat(), (params.y + params.height / 2 - c.y).toFloat())
                         // Only a real drag can arm the bin, even if the button started next to it.
                         bin?.armed = away < dp(72) && hypot(dx, dy) > dp(48)
                     }
                 }
-                MotionEvent.ACTION_UP -> if (dragging) drop() else v.performClick()
-                MotionEvent.ACTION_CANCEL -> if (dragging) {
-                    bin?.armed = false
-                    drop()
+                MotionEvent.ACTION_UP -> {
+                    main.removeCallbacks(hold)
+                    if (dragging) drop() else if (!held) v.performClick()
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    main.removeCallbacks(hold)
+                    if (dragging) {
+                        bin?.armed = false
+                        drop()
+                    }
                 }
             }
             return true
@@ -335,9 +340,8 @@ class BubbleController(
     }
 
     private companion object {
-        const val CHIP_DP = 48
         const val MARGIN_DP = 8
-        const val PILL_DP = 36
         const val STEP_DP = 64
+        const val RESULT_MS = 8000
     }
 }

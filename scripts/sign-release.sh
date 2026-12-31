@@ -17,12 +17,12 @@ if [ -n "${KEYSTORE_BASE64:-}" ]; then
   printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$work/release.jks"
   : "${KEYSTORE_PASSWORD:?}" "${KEY_ALIAS:?}"
   export KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
-  out="dist/dictation-$version.apk"
+  out="dist/gapnevis-$version.apk"
 else
   export KEYSTORE_PASSWORD=throwaway KEY_PASSWORD=throwaway KEY_ALIAS=test
   keytool -genkeypair -keystore "$work/release.jks" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD \
     -alias test -keyalg RSA -keysize 2048 -validity 30 -dname CN=throwaway
-  out="dist/dictation-$version-TEST-SIGNED.apk"
+  out="dist/gapnevis-$version-TEST-SIGNED.apk"
   echo "::warning::No release key secrets: signed with a throwaway key. Uninstall it before installing another build."
 fi
 "$tools/apksigner" sign --ks "$work/release.jks" --ks-key-alias "$KEY_ALIAS" \

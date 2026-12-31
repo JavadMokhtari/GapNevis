@@ -116,7 +116,7 @@ fun SettingsScreen(
             Slider(
                 value = size,
                 onValueChange = { size = it },
-                valueRange = 40f..80f,
+                valueRange = 48f..80f,
                 steps = 9,
                 onValueChangeFinished = { settings.bubbleSize = size.roundToInt() },
             )

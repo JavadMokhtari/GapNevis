@@ -168,7 +168,7 @@ private fun Action(label: Int, namedLabel: Int, title: String, onClick: () -> Un
     TextButton(onClick, Modifier.semantics { contentDescription = description }) { Text(stringResource(label)) }
 }
 
-private fun message(reason: Reason) = when (reason) {
+internal fun message(reason: Reason) = when (reason) {
     Reason.SERVER -> R.string.error_server
     Reason.INSECURE -> R.string.error_insecure
     Reason.CHECKSUM -> R.string.error_checksum

@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.mutableStateMapOf
+import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -25,29 +26,51 @@ sealed interface PackState {
 object ModelStore {
     private const val PROGRESS_STEP = 256 * 1024L
 
-    private lateinit var installer: PackInstaller
+    private lateinit var speech: PackInstaller
+    private lateinit var translation: PackInstaller
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     private val cancels = HashMap<String, AtomicBoolean>()
     val states = mutableStateMapOf<String, PackState>()
 
     fun init(context: Context) {
-        installer = PackInstaller(PackInstaller.directoryIn(context.noBackupFilesDir))
-        PackCatalog.packs.forEach { states[it.id] = idle(it, null) }
+        speech = PackInstaller(PackInstaller.directoryIn(context.noBackupFilesDir))
+        translation = PackInstaller(File(context.noBackupFilesDir, "translation"))
+        (PackCatalog.packs + TranslationCatalog.parts).forEach { states[key(it)] = idle(it, null) }
+    }
+
+    /** Translation files share ids with speech packs ("fa"), so their keys carry the format. */
+    fun key(pack: Pack) = if (pack.format == "tzf") pack.id else "${pack.format}:${pack.id}"
+
+    private fun installer(pack: Pack) = if (pack.format == "tzf") speech else translation
+
+    /** Where to try, in order. A custom mirror serves speech and translation files alike. */
+    private fun sources(pack: Pack, chosen: String) =
+        if (pack.format != "tzf" && chosen == ModelSource.DEFAULT) TranslationCatalog.SOURCES else listOf(chosen)
+
+    private fun fetch(pack: Pack, chosen: String, cancel: AtomicBoolean, progress: (Long) -> Unit) {
+        val sources = sources(pack, chosen)
+        for ((index, source) in sources.withIndex()) {
+            try {
+                return installer(pack).install(pack, source, cancel::get, progress)
+            } catch (e: InstallException) {
+                if (e.reason != InstallException.Reason.SERVER || index == sources.lastIndex) throw e
+            }
+        }
     }
 
     fun download(pack: Pack, source: String) {
-        if (pack.id in cancels) return
+        if (key(pack) in cancels) return
         val cancel = AtomicBoolean()
-        cancels[pack.id] = cancel
-        states[pack.id] = PackState.Queued
+        cancels[key(pack)] = cancel
+        states[key(pack)] = PackState.Queued
         worker.execute {
             var reported = 0L
             val failure = try {
-                installer.install(pack, source, cancel::get) { bytes ->
+                fetch(pack, source, cancel) { bytes ->
                     if (bytes - reported >= PROGRESS_STEP || bytes == pack.bytes || bytes < reported) {
                         reported = bytes
-                        main.post { states[pack.id] = PackState.Downloading(bytes) }
+                        main.post { states[key(pack)] = PackState.Downloading(bytes) }
                     }
                 }
                 null
@@ -59,23 +82,23 @@ object ModelStore {
                 InstallException.Reason.SERVER
             }
             main.post {
-                cancels.remove(pack.id)
-                states[pack.id] = idle(pack, failure.takeUnless { it == InstallException.Reason.CANCELLED })
+                cancels.remove(key(pack))
+                states[key(pack)] = idle(pack, failure.takeUnless { it == InstallException.Reason.CANCELLED })
             }
         }
     }
 
     fun cancel(pack: Pack) {
-        cancels[pack.id]?.set(true)
+        cancels[key(pack)]?.set(true)
     }
 
     fun delete(pack: Pack) {
-        if (pack.id in cancels) return
-        installer.delete(pack)
-        states[pack.id] = idle(pack, null)
+        if (key(pack) in cancels) return
+        installer(pack).delete(pack)
+        states[key(pack)] = idle(pack, null)
     }
 
     private fun idle(pack: Pack, failure: InstallException.Reason?) =
-        if (installer.isInstalled(pack)) PackState.Installed
-        else PackState.Idle(installer.partialBytes(pack), failure)
+        if (installer(pack).isInstalled(pack)) PackState.Installed
+        else PackState.Idle(installer(pack).partialBytes(pack), failure)
 }
