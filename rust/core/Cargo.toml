@@ -1,0 +1,16 @@
+[package]
+name = "dictation-core"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+name = "dictation_core"
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+# Also used by examples/pack_langs.rs.
+tinyasr = { path = "../vendor/tinyasr" }
+tinytranslate = { path = "../vendor/tinytranslate" }
+uniffi = { workspace = true }

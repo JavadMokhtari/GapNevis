@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["core", "uniffi-bindgen"]
+exclude = ["vendor/tinyasr", "vendor/tinytranslate"]
+
+[workspace.dependencies]
+uniffi = "=0.33.0"
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+# AGP strips symbols when packaging; UniFFI needs them to generate bindings first.
+strip = "debuginfo"
+# Not "abort": UniFFI turns a panic into a Kotlin exception instead of killing
+# the process that hosts the accessibility service.
+panic = "unwind"
+
+# Inference speed matters more than size here.
+[profile.release.package.tinyasr]
+opt-level = 3
+
+[profile.release.package.tinytranslate]
+opt-level = 3

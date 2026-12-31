@@ -1,0 +1,15 @@
+A small microphone button that appears where you type. Tap it, speak, tap again, and the text is typed for you. It is not a keyboard: you keep your own.
+
+Speech is turned into text on your device. Audio, text and screen contents are never sent anywhere. The only internet use is downloading the language packs you choose, from Hugging Face. No ads, no analytics, no accounts.
+
+• 38 downloadable language packs, including English and Persian
+• Cancel, copy and switch language while recording
+• Turn audio files and shared voice messages into editable text
+• Choose the button's size and color, and the apps where it appears
+• Drag it to the bin to hide it until you next type
+• Hidden in password fields
+• English and Persian interface, light and dark themes, TalkBack support
+
+The floating button uses Android's accessibility service to see whether you are in a text field and in which app, and to insert your words at the cursor. The app explains this before asking. Without the service you can still use the built-in transcription screen.
+
+Requires a 64-bit ARM device with Android 9 or later.

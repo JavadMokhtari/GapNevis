@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fill these in before publishing. Empty values are not shown in the app. -->
+    <string name="developer_name" translatable="false"></string>
+    <string name="source_url" translatable="false"></string>
+    <color name="brand">#3B5BDB</color>
+</resources>

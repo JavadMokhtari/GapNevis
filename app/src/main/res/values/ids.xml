@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <item name="bubble_move_side" type="id" />
+    <item name="bubble_move_up" type="id" />
+    <item name="bubble_move_down" type="id" />
+    <item name="bubble_hide" type="id" />
+</resources>

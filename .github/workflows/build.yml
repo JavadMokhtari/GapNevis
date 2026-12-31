@@ -1,0 +1,67 @@
+name: build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Rust toolchain (pinned in rust/rust-toolchain.toml)
+        working-directory: rust
+        run: rustup toolchain install && cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Android NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" > /dev/null || true
+      - name: Debug APK
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+      - run: scripts/fetch-test-model.sh
+      - name: Host tests (transcribes the sample WAV)
+        working-directory: rust
+        run: cargo test --release --locked -p dictation-core -- --nocapture
+      - name: Catalog hashes match Hugging Face
+        run: scripts/verify-catalog.py
+      - run: ./gradlew testDebugUnitTest assembleRelease assembleDebugAndroidTest
+      - run: scripts/size-report.sh
+      - name: Sign the release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: bash scripts/sign-release.sh
+      # Install this one.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-apk
+          path: dist/*
+      # For signing on your own machine. Android will not install it as it is.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-unsigned-NOT-INSTALLABLE
+          path: app/build/outputs/apk/release/*.apk
+
+  # On a v* tag: publish the signed APK as a GitHub release.
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -n release-apk -D dist
+          version="${GITHUB_REF_NAME#v}"
+          test -f "dist/dictation-$version.apk" || { echo "::error::No APK signed with your key for $version. Check the secrets and versionName."; exit 1; }
+          gh release create "$GITHUB_REF_NAME" "dist/dictation-$version.apk" "dist/dictation-$version.apk.sha256" --verify-tag --generate-notes

@@ -1,0 +1,5 @@
+First release.
+• Dictate into any text field with the keyboard you already use.
+• Turn audio files into editable text.
+• On-device recognition with downloadable language packs.
+• English and Persian interface.
