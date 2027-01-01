@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ring_cancel">Cancel recording</string>
+    <string name="ring_copy">Copy</string>
+    <string name="ring_translate">Translate</string>
+    <string name="ring_voice_language">Voice language: %1$s</string>
+    <string name="ring_target_language">Translate into: %1$s</string>
+    <string name="ring_hide">Hide</string>
+</resources>

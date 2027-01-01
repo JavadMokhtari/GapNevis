@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ring_cancel">لغو ضبط</string>
+    <string name="ring_copy">کپی</string>
+    <string name="ring_translate">ترجمه</string>
+    <string name="ring_voice_language">زبان گفتار: %1$s</string>
+    <string name="ring_target_language">ترجمه به: %1$s</string>
+    <string name="ring_hide">پنهان کردن</string>
+</resources>
